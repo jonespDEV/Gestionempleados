@@ -4,10 +4,7 @@
  */
 package pkg_model;
 
-/*
-regla de negocio se lanza cuando un salario base o un pago por hora menor al
-mínimo permitido, o un valor negativo.
- */
+/*se lanza cuando se intenta asignar a un empleado un salario base o un pago por hora menor al mínimo permitido, o un valor negativo*/
 public class SalarioInvalidoException extends Exception {
     public SalarioInvalidoException(String mensaje){
         super(mensaje);

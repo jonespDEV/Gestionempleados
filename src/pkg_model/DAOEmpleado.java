@@ -6,12 +6,13 @@ package pkg_model;
 import java.sql.*;
 import java.util.ArrayList;
 
+/*DAO encargado del CRUD de empleados contra la base de datos MySQL*/
 public class DAOEmpleado {
     private final String URL="jdbc:mysql://localhost:3306/gestionempleadosdb";
     private final String USER="root";
     private final String PASS="1234";
 
-    /* Registra un nuevo empleado*/
+    /* Registra un nuevo chambeador*/
     public void insertar(Empleado e) throws SQLException{
         String sql="INSERT INTO empleado(tipo, nombre, puesto, salario_base, bono, horas_trabajadas, pago_por_hora) "
                 + "VALUES (?,?,?,?,?,?,?)";
@@ -37,7 +38,7 @@ public class DAOEmpleado {
         }
     }
 
-    /*Consulta todos los empleados registrados*/
+    /* Consulta todos los chambeadores registrados. */
     public ArrayList<Empleado> obtenerTodos() throws SQLException{
         ArrayList<Empleado> lista = new ArrayList<>();
         String sql = "SELECT * FROM empleado";
@@ -48,6 +49,7 @@ public class DAOEmpleado {
                 try {
                     lista.add(construirDesdeFila(rs));
                 } catch (SalarioInvalidoException | HorasInvalidasException ex) {
+                    // Un registro corrupto no debe tumbar toda la consulta
                     System.err.println("Registro inválido omitido (id=" + rs.getInt("id") + "): " + ex.getMessage());
                 }
             }
@@ -55,8 +57,43 @@ public class DAOEmpleado {
         return lista;
     }
 
+    /* Actualiza los datos de un Chambeador que ya existe*/
+    public void actualizar(Empleado e) throws SQLException{
+        String sql = "UPDATE empleado SET nombre=?, puesto=?, salario_base=?, bono=?, "
+                + "horas_trabajadas=?, pago_por_hora=? WHERE id=?";
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, e.getNombre());
+            stmt.setString(2, e.getPuesto());
+            stmt.setDouble(3, e.getSalarioBase());
 
-    /*Reconstruye el objeto Empleado concreto (polimorfismo)*/
+            if (e instanceof EmpleadoTiempoCompleto) {
+                EmpleadoTiempoCompleto etc = (EmpleadoTiempoCompleto) e;
+                stmt.setDouble(4, etc.getBono());
+                stmt.setNull(5, Types.INTEGER);
+                stmt.setNull(6, Types.DOUBLE);
+            } else if (e instanceof EmpleadoPorHoras) {
+                EmpleadoPorHoras eph = (EmpleadoPorHoras) e;
+                stmt.setNull(4, Types.DOUBLE);
+                stmt.setInt(5, eph.getHorasTrabajadas());
+                stmt.setDouble(6, eph.getPagoPorHora());
+            }
+            stmt.setInt(7, e.getId());
+            stmt.executeUpdate();
+        }
+    }
+
+    /* Elimina un chambeador por su id. */
+    public void eliminar(int id) throws SQLException{
+        String sql = "DELETE FROM empleado WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        }
+    }
+
+    /* Reconstruye un chambeador en concreto (polimorfismo)*/
     private Empleado construirDesdeFila(ResultSet rs) throws SQLException, SalarioInvalidoException, HorasInvalidasException {
         int id = rs.getInt("id");
         String tipo = rs.getString("tipo");

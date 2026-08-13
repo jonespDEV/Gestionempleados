@@ -4,7 +4,6 @@
  */
 package pkg_model;
 
-
 public class EmpleadoTiempoCompleto extends Empleado {
     private double bono;
 

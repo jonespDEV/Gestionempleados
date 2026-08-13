@@ -4,14 +4,12 @@
  */
 package pkg_model;
 
-/*
-Define lo que TODO empleado tiene en común
- */
+/*Define lo que TODO empleado tiene en común*/
 public abstract class Empleado {
     protected int id;
     protected String nombre;
     protected String puesto;
-    private double salarioBase; // encapsulado: solo se modifica mediante setSalarioBase()
+    private double salarioBase;
 
     public static final double SALARIO_MINIMO = 0.0;
 
@@ -22,10 +20,7 @@ public abstract class Empleado {
         setSalarioBase(salarioBase);
     }
 
-    /*
-    Aplica la regla de negocio: el salario no puede ser negativo.
-    throws SalarioInvalidoException si el valor es inválido.
-     */
+    /*Aplica la regla de negocio: el salario no puede ser negativo*/
     public final void setSalarioBase(double salarioBase) throws SalarioInvalidoException {
         if (salarioBase < SALARIO_MINIMO) {
             throw new SalarioInvalidoException(
@@ -50,11 +45,9 @@ public abstract class Empleado {
         return puesto;
     }
 
-    /*
-    Calcula el pago que le corresponde a este empleado
-    */
+    /*Calcula el pago que le corresponde a este empleado*/
     public abstract double calcularPago();
 
-    /* Identifica el tipo concreto de empleado*/
+    /*Identifica el tipo de empleado*/
     public abstract String getTipoEmpleado();
 }

@@ -4,10 +4,7 @@
  */
 package pkg_model;
 
-/*
-regla de negociose lanza cuando las horas
-trabajadas de un EmpleadoPorHoras son negativas o exceden el máximo
- */
+/*se lanza cuando las horas trabajadas de un EmpleadoPorHoras son negativas o exceden el máximo*/
 public class HorasInvalidasException extends Exception {
     public HorasInvalidasException(String mensaje){
         super(mensaje);

@@ -4,9 +4,10 @@
  */
 package pkg_model;
 
+/*Representa a un empleado que cobra por hora trabajada HERENCIA*/
 public class EmpleadoPorHoras extends Empleado {
     public static final int MAX_HORAS_PERIODO = 240;
-
+    //estas cosas son las que se pueden modificar OJO AQUI WEI
     private int horasTrabajadas;
     private double pagoPorHora;
 
@@ -17,6 +18,7 @@ public class EmpleadoPorHoras extends Empleado {
         setPagoPorHora(pagoPorHora);
     }
 
+    /*Único punto de entrada para modificar las horas trabajadas MUCHO OJO CUATE*/
     public final void setHorasTrabajadas(int horasTrabajadas) throws HorasInvalidasException {
         if (horasTrabajadas < 0 || horasTrabajadas > MAX_HORAS_PERIODO) {
             throw new HorasInvalidasException(
